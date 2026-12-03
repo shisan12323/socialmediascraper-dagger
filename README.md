@@ -2,7 +2,7 @@
 
 Use a typed JSON File in CI to validate and preview a social-data request before enabling any separate paid execution integration. This original MIT module packages the unchanged [SocialMediaScraper](https://socialmediascraper.org/) Node stdio MCP client as Dagger functions. It is a workflow wrapper, not a new data SDK, hosted MCP service, model or Dagger-endorsed integration.
 
-**Preparation status:** source is a development module. Local Engine verification, semantic tag, remote invocation and Daggerverse publication have not yet passed. Do not infer release or index availability from this public source. The commands below are the intended interface; the release reference becomes usable only after its actual tag/verification.
+**Local Engine verification passed:** [run 47112293331](https://github.com/shisan12323/socialmediascraper-dagger/actions/runs/47112293331), source `011a27bc35787074ccee40dcf34b4b6be133be07`. All 16 integration checkpoints and the separate original 18 MCP assertions passed on a real Docker-backed local Dagger 0.21.12 Engine hosted on Ubuntu24.04/Docker28.0.4. The client ran as UID1000 on Linux x64/Node22.23.5; the module runtime reported Python3.14.3 and `dagger-io` distribution metadata **0.0.0** (reported as observed, not substituted with the Engine version). Handwritten source/runtime bytes were unchanged and the workspace had no generated changes. Remote-version consumption and Daggerverse indexing are separate checks: this snapshot does not assert catalog inclusion. The versioned commands below describe module v0.1.0; see the current CI/README for later remote/index evidence. No Dagger Cloud, model, paid data call or network namespace isolation was tested or required.
 
 ## Requirements and cost
 

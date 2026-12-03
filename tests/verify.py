@@ -1,4 +1,4 @@
-import hashlib,io,json,os,pathlib,re,subprocess,tarfile,time,urllib.parse,urllib.request
+import hashlib,io,json,os,pathlib,re,subprocess,sys,tarfile,time,urllib.parse,urllib.request
 ROOT=pathlib.Path(__file__).resolve().parents[1];T=ROOT/'.ci-tmp';T.mkdir(exist_ok=True)
 URL='https://github.com/dagger/dagger/releases/download/v0.21.12/dagger_v0.21.12_linux_amd64.tar.gz'
 SIZE=22230385;SHA='1c8a2949b461c488506e5e668d6e3a0ff3b90ad588fb151f9a8fe77845bc9d7f'
@@ -9,6 +9,8 @@ for key in list(ENV):
 ENV['_EXPERIMENTAL_DAGGER_RUNNER_HOST']='image://registry.dagger.io/engine:v0.21.12'
 ENV['DAGGER_PROGRESS']='plain';ENV['NO_COLOR']='1'
 ENV['SOCIALMEDIASCRAPER_ENABLE_PAID_REQUESTS']='false';ENV['SOCIALMEDIASCRAPER_PROCESS_BUDGET_USD']='0'
+REF=sys.argv[1] if len(sys.argv)>1 else '.'
+if REF not in ['.','github.com/shisan12323/socialmediascraper-dagger@v0.1.0']:raise ValueError('Only local source or this exact public version is allowed')
 checks=[]
 def check(name,condition):
     if not condition:raise AssertionError(name)
@@ -34,7 +36,7 @@ def safe_diagnostics(text):
     text=re.sub(r'https?://[^\s<>"\']+',url,text)
     return re.sub(r'(?i)((?:authorization|[A-Z_]*TOKEN|[A-Z_]*PASSWORD|[A-Z_]*SECRET)\s*[:=]\s*)[^\s,;]+',r'\1[REDACTED]',text)
 def call(*args,good=True):
-    start=time.monotonic();p=subprocess.run([str(exe),'-m','.',*args],cwd=ROOT,env=ENV,text=True,capture_output=True,timeout=1200)
+    start=time.monotonic();p=subprocess.run([str(exe),'-m',REF,*args],cwd=ROOT,env=ENV,text=True,capture_output=True,timeout=1200)
     # Save bounded diagnostics only; no token/query/header dumping. No Cloud or provider secrets supplied.
     diagnostic=safe_diagnostics(p.stderr)
     (T/'last-stderr.txt').write_text(diagnostic[-200000:])
@@ -61,6 +63,6 @@ call('call','execute',good=False);check('no public execute function',True)
 check('handwritten module and copied Node runtime bytes unchanged',critical()==before)
 # Record generated metadata changes rather than pretending they were part of a source commit.
 changes=subprocess.check_output(['git','status','--porcelain'],cwd=ROOT,text=True).splitlines()
-result={'checks':checks,'version':version,'docker':docker,'sourceCommit':os.environ['GITHUB_SHA'],'localRunnerHost':ENV['_EXPERIMENTAL_DAGGER_RUNNER_HOST'],'cloudEngineEnvPresent':False,'client':client,'module':module,'originalSdkAssertions':18,'providerCalls':0,'modelCalls':0,'paidCalls':0,'networkNamespaceIsolationVerified':False,'browserUsed':False,'sourceCriticalHashes':before,'generatedWorkspaceChanges':changes,'tagCreated':False,'remoteModuleInvocationVerified':False,'indexPublished':False}
+result={'checks':checks,'version':version,'docker':docker,'sourceCommit':os.environ['GITHUB_SHA'],'localRunnerHost':ENV['_EXPERIMENTAL_DAGGER_RUNNER_HOST'],'cloudEngineEnvPresent':False,'client':client,'module':module,'originalSdkAssertions':18,'providerCalls':0,'modelCalls':0,'paidCalls':0,'networkNamespaceIsolationVerified':False,'browserUsed':False,'sourceCriticalHashes':before,'generatedWorkspaceChanges':changes,'tagCreated':False,'moduleReference':REF,'remoteModuleInvocationVerified':REF!='.','indexPublished':False}
 (T/'native-proof.json').write_text(json.dumps(result,indent=2)+'\n')
-print('DAGGER_NATIVE_VERIFIED '+json.dumps(result),flush=True)
+print(('DAGGER_REMOTE_VERIFIED ' if REF!='.' else 'DAGGER_NATIVE_VERIFIED ')+json.dumps(result),flush=True)

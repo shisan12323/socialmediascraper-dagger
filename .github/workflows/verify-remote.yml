@@ -1,0 +1,25 @@
+name: Verify public remote Dagger module
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  remote-local-engine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Native public version import and functions on local Engine
+        run: python3 tests/verify.py github.com/shisan12323/socialmediascraper-dagger@v0.1.0
+      - name: Retain small remote proof and bounded diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dagger-remote-proof
+          path: |
+            .ci-tmp/native-proof.json
+            .ci-tmp/last-stderr.txt
+          if-no-files-found: ignore
+          retention-days: 7
