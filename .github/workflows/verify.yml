@@ -1,0 +1,25 @@
+name: Verify local Dagger module
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local-engine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Native Dagger local Engine and offline client functions
+        run: python3 tests/verify.py
+      - name: Retain small proof and bounded diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dagger-native-proof
+          path: |
+            .ci-tmp/native-proof.json
+            .ci-tmp/last-stderr.txt
+          if-no-files-found: ignore
+          retention-days: 7
